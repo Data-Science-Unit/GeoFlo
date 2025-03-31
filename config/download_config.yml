@@ -1,0 +1,51 @@
+earth_engine_info : 
+  project_name : "your_project_name_here"
+  drive_folder : "earthengine"
+
+boundary_information : 
+  boundary_path : "your_boundary_file_path.shp"
+
+landsat_download : 
+  download : True
+  usgs_credentials:
+    username : 'your_username_here'
+    password : 'your_password_here'
+  query_params:
+    daterange: '2023-01-01T00:00:00Z/2023-12-31T23:59:59Z'
+    limit: 1000  
+    query: 
+      eo:cloud_cover:
+        gte: 0
+        lt: 5
+      platform:
+        in:
+          - LANDSAT_9
+  output_path: "your_output_path_here"
+
+land_cover_download :
+  download : True
+  collection_id : "projects/sat-io/open-datasets/landcover/ESRI_Global-LULC_10m_TS"
+  file_name : "mozambique_land_cover_2023"
+  year : 2023
+
+night_time_light_download : 
+  download : False
+  year : 2023
+  month : 6  
+  ee_file_name : "mozambique_ntl"
+
+osm_download : 
+  download : False
+  year : 2023
+  country : 'mozambique'
+  output_path : "your_osm_output_path_here"
+
+buildings_download :
+  download : False
+  country_iso : 'MOZ'
+  ee_file_name : 'MOZ_vida_buildings'
+
+pre_processing_info :
+  crs : "EPSG:4326"
+  base_downloads_dir : "your_base_downloads_dir_here"
+  delete_original_data : True

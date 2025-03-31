@@ -1,0 +1,14 @@
+admin_information : 
+  admin_level : 3
+  boundary_path : "your_boundary_file_path.shp"
+
+data_information : 
+  base_dir : "path_to_downloads_dir"
+  year: 2023
+  output_extracted_features_dir : "path_to_output_extracted_features"
+
+existing_extracted_features :
+  buildings : ""
+
+population_data : 
+  population_count_file_path : "path_to_population_csv_file"

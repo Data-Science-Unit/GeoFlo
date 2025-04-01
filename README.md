@@ -209,9 +209,9 @@ python data_preprocessing.py path/to/config.yaml
 This step is essential for preparing your data for further geospatial analysis, ensuring it is in a uniform format and meets quality standards
 
 
-## Feature Extraction
+## GeoFlo Step #3: Feature Extraction
 
-The final step of the pipeline is extracting features for the administrative units of interest. Using the previously downloaded and processed data, the script utilises the shapefile for the specified administrative level boundaries from the config file. It extracts features for each polygon from all the data sources.
+The final step of the GeoFlo pipeline is extracting features for the administrative units of interest. Using the previously downloaded and processed data, the script utilises the shapefile for the specified administrative level boundaries from the config file. It extracts features for each polygon from all the data sources.
 
 This feature extraction script gathers various geospatial features for administrative units to support detailed spatial analysis. It leverages multiple data sources, including land cover, Landsat, OSM, building footprints, and night-time light data.
 
@@ -223,7 +223,7 @@ This feature extraction script gathers various geospatial features for administr
 - **OSM Features**: Analyzes OpenStreetMap data to quantify road lengths and point counts, enhancing urban planning insights.
 - **Building Data**: Extracts metrics from GeoJSON files to determine building counts and density, informing infrastructure planning.
 - **Night-Time Light Data**: Computes statistical measures from the VNP46A1 dataset, offering insights into human activity and light pollution.
-- **Population Data**: Integrates and analyses population counts, including logarithmic transformations for demographic studies.
+<!-- - **Population Data**: Integrates and analyses population counts, including logarithmic transformations for demographic studies. -->
 
 ### Individual Feature Descriptions
 

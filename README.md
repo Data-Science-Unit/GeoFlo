@@ -254,9 +254,6 @@ data_information:
   year: 2023
   output_extracted_features_dir: "path/to/extracted_features"
 
-# population_data:
-#   population_count_file_path: "path/to/population_data.csv"
-
 existing_extracted_features:
   buildings: ""
 ```

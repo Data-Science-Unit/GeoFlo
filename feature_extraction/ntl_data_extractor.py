@@ -108,9 +108,9 @@ def extract_stats_for_boundaries(boundary_gdf, admin_file_dict, admin_level):
                 results.append({
                     f"ADM{admin_level}_PCODE": admin_code,
                     f"ADM{admin_level}_PT": pt,
-                    "Mean": mean,
-                    "Std": std,
-                    "Variance": var
+                    "NTL_mean": mean,
+                    "NTL_std": std,
+                    "NTL_variance": var
                 })
             except Exception as e:
                 print(f"Error processing {admin_code}: {e}")

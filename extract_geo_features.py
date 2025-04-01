@@ -1,8 +1,8 @@
 import os
 import yaml
-import numpy as np
 import pandas as pd
 import geopandas as gpd
+from functools import reduce
 
 from feature_extraction.area_extractor import extract_admin_boundary_area_km2
 from feature_extraction.land_class_data_extractor import extract_land_cover_data
@@ -26,6 +26,21 @@ def read_config_file(fpath):
         config = yaml.safe_load(file)
     return config
 
+def merge_dataframes(dataframes, admin_level):
+    """
+    Merge a list of DataFrames on specified admin level columns.
+
+    Args:
+        dataframes (list): List of DataFrames to merge.
+        admin_level (int): Admin level for column specification.
+
+    Returns:
+        DataFrame: Merged DataFrame.
+    """
+    return reduce(lambda left, right: pd.merge(
+        left, right,
+        on=[f"ADM{admin_level}_PT", f"ADM{admin_level}_PCODE"],
+        how='outer'), dataframes)
 
 def extract_features_for_administrative_unit(config):
     """
@@ -97,27 +112,10 @@ def extract_features_for_administrative_unit(config):
         extracted_osm_data, extracted_buildings_data, extracted_ntl_data
     ]
 
-    # TODO remove population part in pipeline?
-    # Read population data
-    population_dir = config['population_data']['population_count_file_path']
-    population_counts = pd.read_csv(population_dir, encoding="latin-1")
+    # Merge all DataFrames
+    merged_data = merge_dataframes(feature_dataframes, admin_level)
+    merged_data.to_csv(output_fpath, index=False)
     
-    all_feature_df = population_counts.loc[:, [f"ADM{admin_level}_PT", f"ADM{admin_level}_PCODE", "T_TL"]]
-
-    # Fill NaNs with zeros
-    all_feature_df['T_TL'] = all_feature_df['T_TL'].fillna(0)
-    # Calculate the logarithm of the population, adding 1 to avoid log(0)
-    all_feature_df['log_population'] = np.log(all_feature_df['T_TL'] + 1)
-
-    for feature_dataframe in feature_dataframes:
-        all_feature_df = pd.merge(
-            all_feature_df, feature_dataframe,
-            on=[f"ADM{admin_level}_PT", f"ADM{admin_level}_PCODE"],
-            how='outer'
-        )
-
-    all_feature_df.to_csv(output_fpath, index=False)
-
 
 if __name__ == "__main__":
     # Example usage

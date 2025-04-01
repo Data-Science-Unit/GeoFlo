@@ -9,6 +9,3 @@ data_information :
 
 existing_extracted_features :
   buildings : ""
-
-population_data : 
-  population_count_file_path : "path_to_population_csv_file"

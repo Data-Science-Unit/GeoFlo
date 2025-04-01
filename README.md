@@ -273,3 +273,24 @@ To extract features, run the script with your configuration file:
 python extract_features.py path/to/config.yml
 ```
 This step enhances geospatial analysis by providing comprehensive feature data for each administrative unit.
+
+
+## Example Use-Case: Labeling Extracted Features with Population Data
+To demonstrate the versatility of the extracted features from the GeoFlo pipeline, the `label_features_with_population.py` script has been created to label each administrative unit with population data collected from HDX for the corresponding administrative units. For example, this labeled data could be used in machine learning regression tasks, where population values serve as target labels.
+
+The `label_features_with_population.py` script, can be found [here](examples\label_features_with_population.py).
+
+### Functionality
+- Configuration-Based: Utilises a YAML configuration file to manage input paths, parameters, and settings.
+- Input Data: (1) The final result of the GeoFlo pipeline - the extracted features csv file; and (2) Population data from HDX to label the appropriate administrative levels. 
+Merging Process: Combines data with administrative boundaries using specific identifiers (admin codes).
+Output: Produces a CSV file that labels each administrative unit with integrated features and population data.
+
+### Usage
+Prepare the `label_extracted_features_config.yml` file found [here](config\label_extracted_features_config.yml), by specifying paths to input datasets, administrative boundary levels, and output directories.
+
+Run the script with the configuration file path as an argument.
+```
+python label_features_with_population.py path/to/config.yml
+```
+This tool adds a critical layer of demographic information to GeoFlo’s feature extraction capabilities, enhancing the pipeline’s applicability for geographic data science and policy analysis.

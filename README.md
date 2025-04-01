@@ -1,4 +1,9 @@
 # GeoFlo
+<div align="center">
+  <img src="images\GeoFlo_pipeline.PNG" alt="Alt text">
+  <p>Figure 1: Illustration of the GeoFlo pipeline processes.</p>
+</div>
+
 *An automated data pipeline for downloading, preprocessing, and feature extraction of geospatial datasets, designed to support comprehensive environmental and demographic analysis.*
 
 ## 📦 Requirements

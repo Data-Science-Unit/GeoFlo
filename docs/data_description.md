@@ -41,8 +41,9 @@ Below is a table that describes each field in the extracted features csv file.
 |----------------------|-------------------------------------------------------------------------------------------------------|
 | ADM2_PT              | Administrative unit name, where 'X' indicates the administrative level. For instance, ADM2_PT represents the name of the administrative level 2 unit. |
 | ADM2_PCODE           | Administrative unit code, where 'X' indicates the administrative level. For instance, ADM2_PCODE represents the code for the administrative level 2 unit. |
-| T_TL                 | Total population of the administrative unit at the specified level.                                   |
-| log_population       | Logarithm of the population for scale normalization.                                                  |
+<!-- Population columns removed as not sure if I want it as part of the GeoFlo general pipeline -->
+<!-- | T_TL                 | Total population of the administrative unit at the specified level.                                   |
+| log_population       | Logarithm of the population for scale normalisation.                                                  | -->
 | admin_boundary_area  | Total area of the administrative boundary in square kilometers.                                       |
 | Water                | Proportion of the area covered by water bodies within each administrative unit, excluding cloud-covered pixels for accuracy. |
 | Trees                | Proportion of the area covered by tree canopy within each administrative unit, excluding cloud-covered pixels for accuracy. |

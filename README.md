@@ -254,8 +254,8 @@ data_information:
   year: 2023
   output_extracted_features_dir: "path/to/extracted_features"
 
-population_data:
-  population_count_file_path: "path/to/population_data.csv"
+# population_data:
+#   population_count_file_path: "path/to/population_data.csv"
 
 existing_extracted_features:
   buildings: ""
@@ -268,7 +268,7 @@ Ensure your configuration YAML file includes the following keys:
 
 - `admin_information`: Contains `admin_level` and `boundary_path` for administrative data.
 - `data_information`: Includes `base_dir`, `year`, and `output_extracted_features_dir`.
-- `population_data`: Points to `population_count_file_path`.
+<!-- - `population_data`: Points to `population_count_file_path`. -->
 
 To extract features, run the script with your configuration file:
 

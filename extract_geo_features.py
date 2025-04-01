@@ -97,6 +97,7 @@ def extract_features_for_administrative_unit(config):
         extracted_osm_data, extracted_buildings_data, extracted_ntl_data
     ]
 
+    # TODO remove population part in pipeline?
     # Read population data
     population_dir = config['population_data']['population_count_file_path']
     population_counts = pd.read_csv(population_dir, encoding="latin-1")

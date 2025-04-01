@@ -1,0 +1,4 @@
+features_csv: "path/to/features.csv"
+population_csv: "path/to/population.csv"
+admin_level: 2
+output_fpath: "path/to/output.csv"

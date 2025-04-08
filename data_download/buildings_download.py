@@ -86,7 +86,7 @@ def get_vida_buildings_from_ee(config_file_path):
     country_iso = config['buildings_download']['country_iso']
     ee_file_name = config['buildings_download']['ee_file_name']
 
-    submit_ee_task(project_name, country_iso, ee_file_name, drive_folder)
+    submit_ee_task(project_name, country_iso, drive_folder, ee_file_name)
 
 
 # TODO Add if __name__ == "__main__" section

@@ -37,6 +37,7 @@ def download_shapefile(country: str, year: str) -> str:
         download_url = url + filename
         with requests.get(download_url, stream=True) as r:
             r.raise_for_status()
+            #TODO change filename to include appropriate path
             with open(filename, 'wb') as f:
                 for chunk in r.iter_content(chunk_size=8192):
                     f.write(chunk)
@@ -89,9 +90,9 @@ def download_osm_data(config_file_path):
     year = config["osm_download"]["year"]
     output_path = config["osm_download"]["output_path"]
 
-    output_path = os.path.join(output_path, country, year)
+    output_path = os.path.join(output_path, country, str(year))
 
-    download_osm_for_country(country, year, output_path)
+    download_osm_for_country(country, str(year), output_path)
 
 
 

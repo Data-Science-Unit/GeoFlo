@@ -1,13 +1,12 @@
 import os
+import time
 import shutil
-import argparse
-import yaml
 import rasterio
 from rasterio.warp import calculate_default_transform, reproject, Resampling
 from tqdm import tqdm
 
-from masking.ntl_masking import mask_day_night_band
-from masking.landsat_masking import create_masked_bands
+from preprocessing.masking.ntl_masking import mask_day_night_band
+from preprocessing.masking.landsat_masking import create_masked_bands
 
 
 def change_crs(input_file_path, output_file_path, new_crs):
@@ -189,8 +188,8 @@ def preprocess_land_cover_data(base_downloads_dir, year, new_crs, delete_origina
 
     """
     # Define directories for input, temporary processing, and output
-    land_cover_input_dir = os.path.join(base_downloads_dir, f'land_cover/{year}/utm')
-    land_cover_temp_dir = os.path.join(base_downloads_dir, f'land_cover/{year}/fixed_files')
+    land_cover_input_dir = os.path.join(base_downloads_dir, f'esri_land_class/{year}/utm')
+    land_cover_temp_dir = os.path.join(base_downloads_dir, f'esri_land_class/{year}/fixed_files')
     os.makedirs(land_cover_temp_dir, exist_ok=True)
     land_cover_output_dir = os.path.join(os.path.dirname(land_cover_input_dir), "raw")
     os.makedirs(land_cover_output_dir, exist_ok=True)
@@ -204,26 +203,32 @@ def preprocess_land_cover_data(base_downloads_dir, year, new_crs, delete_origina
         if f.lower().endswith('.tif')
     ]
 
-    if input_files:
-        # Check the CRS of the first file
-        first_file_path = os.path.join(land_cover_temp_dir, input_files[0])
-        with rasterio.open(first_file_path) as src:
-            current_crs = src.crs
-            if current_crs == new_crs:
-                print(f"CRS is already in the correct format for {input_files[0]}. Moving files to output directory.")
-                for file_name in input_files:
-                    src_path = os.path.join(land_cover_temp_dir, file_name)
-                    dst_path = os.path.join(land_cover_output_dir, file_name)
-                    shutil.move(src_path, dst_path)
-                return
+    # Check the CRS of the first file
+    first_file_path = os.path.join(land_cover_temp_dir, input_files[0])
+    with rasterio.open(first_file_path) as src:
+        current_crs = src.crs
 
-    # Convert CRS if files are not already in the correct CRS
-    convert_TIF_directory_CRS(
-        land_cover_temp_dir, 
-        land_cover_output_dir, 
-        new_crs, 
-        delete_original
-    )
+    if current_crs == new_crs:
+        print(f"CRS is already correct for ESRI land class data.")
+        print("Moving files to output directory.")
+        for file_name in input_files:
+            # Recreate the file path and move outside the with block
+            src_path = os.path.join(land_cover_temp_dir, file_name)
+            dst_path = os.path.join(land_cover_output_dir, file_name)
+            # potential locking issue, hence sleep
+            time.sleep(1)
+            print(f"Moving {src_path} to {dst_path}")
+            shutil.move(src_path, dst_path) 
+        print("All files moved to temp directory") 
+    
+    else:    
+        # Convert CRS if files are not already in the correct CRS
+        convert_TIF_directory_CRS(
+            land_cover_temp_dir, 
+            land_cover_output_dir, 
+            new_crs, 
+            delete_original
+        )
     
 
 def preprocess_landsat_data(base_downloads_dir, year, new_crs, delete_original=False):
@@ -239,7 +244,7 @@ def preprocess_landsat_data(base_downloads_dir, year, new_crs, delete_original=F
     """
     # Step 1 - Convert to correct CRS
     print("Step 1 - Converting CRS of the Landsat band images...")
-    landsat_input_dir = os.path.join(base_downloads_dir, f'landsat_data/{year}/utm')
+    landsat_input_dir = os.path.join(base_downloads_dir, f'landsat/{year}/utm')
     landsat_output_dir = os.path.join(os.path.dirname(landsat_input_dir), "raw")
     os.makedirs(landsat_output_dir, exist_ok=True)
 
@@ -331,20 +336,26 @@ def preprocess_geographic_data(config):
     Parameters:
     config (dict): Configuration dictionary containing preprocessing parameters and directory paths.
     """
+    print("-------------------STARTING PROCESSING-------------------------")
     new_crs = config['pre_processing_info']['crs']
     base_downloads_dir = config['pre_processing_info']['base_downloads_dir']
     delete_original_data = config['pre_processing_info']['delete_original_data']
 
-    print("Starting CRS conversion for ESRI LAND COVER to EPSG:4326")
-    land_cover_year = config['land_cover_download']['year']
-    preprocess_land_cover_data(base_downloads_dir, land_cover_year, new_crs, delete_original_data)
+    # print("-------------------ESRI DATA PROCESSING-------------------------")
+    # print("Starting CRS conversion for ESRI LAND COVER to EPSG:4326")
+    # land_cover_year = config['land_cover_download']['year']
+    # preprocess_land_cover_data(base_downloads_dir, land_cover_year, new_crs, delete_original_data)
 
+    print("-------------------LANDSAT DATA PROCESSING-------------------------")
     print("Starting preprocessing of Landsat data...")
     landsat_date_range = config['landsat_download']['query_params']['daterange']
     landsat_start_date = landsat_date_range.split('/')[0]
     landsat_year = landsat_start_date.split('-')[0]
     preprocess_landsat_data(base_downloads_dir, landsat_year, new_crs, delete_original_data)
-    print("---------------------------------------------")
     
+    print("-------------------NTL DATA PROCESSING-------------------------")
+    print("Starting preprocessing of NTL data...")
     ntl_year = config['night_time_light_download']['year']
     preprocess_ntl_data(base_downloads_dir, ntl_year, delete_original_data)
+
+    print("-------------------PROCESSING COMPLETE-------------------------")

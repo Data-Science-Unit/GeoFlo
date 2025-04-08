@@ -37,6 +37,7 @@ def download_shapefile(country: str, year: str) -> str:
         download_url = url + filename
         with requests.get(download_url, stream=True) as r:
             r.raise_for_status()
+            #TODO change filename to include appropriate path
             with open(filename, 'wb') as f:
                 for chunk in r.iter_content(chunk_size=8192):
                     f.write(chunk)

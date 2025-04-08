@@ -151,7 +151,7 @@ def request_ntl_data(config_file_path):
     drive_folder = config["earth_engine_info"]["drive_folder"]
 
     # Data constraints
-    boundary_path = config["boundary_information"]["boundary_pth"]
+    boundary_path = config["boundary_information"]["boundary_path"]
 
     year = config["night_time_light_download"]["year"]
     month = config["night_time_light_download"]["month"]

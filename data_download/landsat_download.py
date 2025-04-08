@@ -65,9 +65,9 @@ def download_file_with_auth(url, base_dir, session):
     
     file_path = os.path.join(dir_path, filename)
     
-    if os.path.exists(file_path):
-        print(f"File {filename} already exists in {dir_path}. Skipping download.")
-        return
+    # if os.path.exists(file_path):
+    #     print(f"File {filename} already exists in {dir_path}. Skipping download.")
+    #     return
 
     response = session.get(url, stream=True)
     

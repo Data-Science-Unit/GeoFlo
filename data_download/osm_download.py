@@ -89,9 +89,9 @@ def download_osm_data(config_file_path):
     year = config["osm_download"]["year"]
     output_path = config["osm_download"]["output_path"]
 
-    output_path = os.path.join(output_path, country, year)
+    output_path = os.path.join(output_path, country, str(year))
 
-    download_osm_for_country(country, year, output_path)
+    download_osm_for_country(country, str(year), output_path)
 
 
 

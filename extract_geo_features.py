@@ -1,5 +1,6 @@
 import os
 import yaml
+import argparse
 import pandas as pd
 import geopandas as gpd
 from functools import reduce
@@ -42,6 +43,43 @@ def merge_dataframes(dataframes, admin_level):
         on=[f"ADM{admin_level}_PT", f"ADM{admin_level}_PCODE"],
         how='outer'), dataframes)
 
+
+def prepare_boundaries_gdf(path, admin_level, original_admin_code_column, original_admin_name_column):
+    """
+    Prepare administrative boundaries GeoDataFrame with standardized column names.
+
+    Parameters:
+    path (str): Path to the file containing the geospatial data.
+    admin_level (int): The administrative level to customize the column names.
+    original_admin_code_column (str): The original column name for administrative code.
+    original_admin_name_column (str): The original column name for administrative name.
+
+    Returns:
+    GeoDataFrame: A GeoDataFrame with renamed administrative code and name columns.
+    """
+    
+    # Load the geospatial data into a GeoDataFrame
+    admin_boundaries_gdf = gpd.read_file(path)
+
+    # template for code and name column post-fix to be replaced by admin_level
+    admin_X_mappings = {
+        "code_column": "ADMX_PCODE", # Template code column
+        "name_column": "ADMX_PT"    # Template name column
+    }
+    
+    # Create new column names for the given administrative level
+    new_admin_code_column = admin_X_mappings["code_column"].replace("X", str(admin_level))
+    new_admin_name_column = admin_X_mappings["name_column"].replace("X", str(admin_level))
+
+    # Rename the original columns to the new standardised column names
+    admin_boundaries_gdf = admin_boundaries_gdf.rename(columns={
+        original_admin_code_column: new_admin_code_column,
+        original_admin_name_column: new_admin_name_column
+    })
+    
+    return admin_boundaries_gdf
+
+
 def extract_features_for_administrative_unit(config):
     """
     Extracts various features for each administrative unit based on provided configurations.
@@ -54,6 +92,9 @@ def extract_features_for_administrative_unit(config):
     # Load config variables
     admin_level = config['admin_information']['admin_level']
     boundary_file_path = config['admin_information']['boundary_path']
+    admin_code_column = config['admin_information']['admin_code_column']
+    admin_name_column = config['admin_information']['admin_name_column']
+
     data_base_dir = config['data_information']['base_dir']
     data_year = config['data_information']['year']
 
@@ -64,7 +105,8 @@ def extract_features_for_administrative_unit(config):
     output_fpath = os.path.join(output_dir, output_fname)
 
     # Read in admin shapefile as GeoDataFrame
-    admin_boundaries_gdf = gpd.read_file(boundary_file_path)
+    admin_boundaries_gdf = prepare_boundaries_gdf(
+        boundary_file_path, admin_level, admin_code_column, admin_name_column)
 
     print(f"Extracting features for each admin level {admin_level} unit...")
 
@@ -74,7 +116,7 @@ def extract_features_for_administrative_unit(config):
 
     # Obtain land cover classification data for each of the districts
     print("Extracting ESRI land cover data for administrative units")
-    esri_land_cover_dir = os.path.join(data_base_dir, f'land_cover/{data_year}/raw')
+    esri_land_cover_dir = os.path.join(data_base_dir, f'esri_land_class/{data_year}/raw')
     extracted_land_cover_data = extract_land_cover_data(
         esri_land_cover_dir, admin_boundaries_gdf, admin_level)
     
@@ -92,6 +134,7 @@ def extract_features_for_administrative_unit(config):
 
     # Extract building counts and area from building footprints for each of the districts
     print("Extracting buildings data from VIDA dataset")
+    # TODO: revisit - still want to keep this check?
     buildings_path = config.get('existing_extracted_features', {}).get('buildings', '')
 
     if buildings_path and os.path.exists(buildings_path):
@@ -99,7 +142,7 @@ def extract_features_for_administrative_unit(config):
         print(f"Reading csv file into memory")
         extracted_buildings_data = pd.read_csv(buildings_path)
     else:
-        buildings_dir = os.path.join(data_base_dir, f'buildings/{data_year}')
+        buildings_dir = os.path.join(data_base_dir, 'buildings')
         extracted_buildings_data = extract_building_data_for_boundaries(admin_boundaries_gdf, buildings_dir, admin_level)
 
     # Obtain day and night band data for each of the districts
@@ -118,7 +161,15 @@ def extract_features_for_administrative_unit(config):
     
 
 if __name__ == "__main__":
-    # Example usage
-    config_path = r"C:\Users\Sean O Heir\Documents\research\GNN-Census-Prediction\data_processing\config\feature_extraction_config.yml"
-    config = read_config_file(config_path)
+    # Set up argument parser for managing command-line inputs
+    parser = argparse.ArgumentParser(description="Process configuration file")
+    parser.add_argument('config_file', type=str,
+                        help='Path to the configuration YAML file')
+    
+    # Parse the command-line arguments
+    args = parser.parse_args()
+
+    with open(args.config_file, 'r') as file:
+        config = yaml.safe_load(file)
+    
     extract_features_for_administrative_unit(config)

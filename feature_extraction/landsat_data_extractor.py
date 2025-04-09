@@ -4,7 +4,7 @@ import pandas as pd
 import geopandas as gpd
 import numpy as np
 import rasterio
-from tile_parsers import TIFBandTile
+from feature_extraction.tile_parsers import TIFBandTile
 
 # Define band categories for Landsat data
 SURFACE_REFLECTANCE_BANDS = [f"SR_B{band_id}" for band_id in range(1, 8)]

@@ -1,5 +1,5 @@
 # from data_processing.feature_extractors.tile_parsers import TIFTile
-from tile_parsers import TIFTile
+from feature_extraction.tile_parsers import TIFTile
 import os
 import numpy as np
 import geopandas as gpd

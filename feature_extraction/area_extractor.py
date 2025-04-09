@@ -1,7 +1,7 @@
-from osm_data_extractor import calculate_utm_zone_epsg_code
+import pandas as pd
 from pyproj import Transformer
 from shapely.ops import transform
-import pandas as pd
+from feature_extraction.osm_data_extractor import calculate_utm_zone_epsg_code
 
 def reproject_geometry(current_crs, new_crs, geometry):
     """

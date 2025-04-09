@@ -1,7 +1,7 @@
 import os
 import rasterio
 import numpy as np
-from landsat_masking import mask_specified_values
+from preprocessing.masking.landsat_masking import mask_specified_values
 from tqdm import tqdm
 
 QA_EXCLUSION_VALUES = [1, 2, 4, 8, 16, 256, 512, 1024, 2048]

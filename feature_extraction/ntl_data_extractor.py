@@ -6,7 +6,7 @@ import rasterio
 from rasterio.mask import mask
 import pandas as pd
 import geopandas as gpd
-from tile_parsers import TIFTile
+from feature_extraction.tile_parsers import TIFTile
 
 
 def extract_day_night_data_for_district(district_dnb_file_path, district_boundary):

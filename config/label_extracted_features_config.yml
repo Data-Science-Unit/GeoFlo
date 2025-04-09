@@ -1,4 +1,6 @@
 features_csv: "path/to/features.csv"
 population_csv: "path/to/population.csv"
 admin_level: 2
+admin_code_column : "ADM2_PCODE"
+admin_name_column : "ADM2_EN"
 output_fpath: "path/to/output.csv"

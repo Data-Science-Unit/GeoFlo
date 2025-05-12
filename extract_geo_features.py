@@ -10,7 +10,7 @@ from feature_extraction.land_class_data_extractor import extract_land_cover_data
 from feature_extraction.landsat_data_extractor import extract_landsat_band_data
 from feature_extraction.osm_data_extractor import extract_all_osm_features
 from feature_extraction.vida_buildings_data_extractor import extract_building_data_for_boundaries
-from feature_extraction.ntl_data_extractor import extract_ntl_data_for_boundaries
+from feature_extraction.ntl_data_extractor_v2 import extract_ntl_data_for_boundaries
 
 
 def read_config_file(fpath):

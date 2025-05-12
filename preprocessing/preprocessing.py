@@ -5,7 +5,7 @@ import rasterio
 from rasterio.warp import calculate_default_transform, reproject, Resampling
 from tqdm import tqdm
 
-from preprocessing.masking.ntl_masking import mask_day_night_band
+# from preprocessing.masking.ntl_masking import mask_day_night_band
 from preprocessing.masking.landsat_masking import create_masked_bands
 
 
@@ -100,6 +100,7 @@ def set_nodata_value_for_dir(input_directory, output_directory, nodata_value):
             dst.nodata = nodata_value
 
 
+# TODO not being used!! Determine if still needed
 def check_nodata_value(raster_fpath, nodata_value):
     """
     Check if the 'nodata' value of a raster file matches the desired value.
@@ -191,7 +192,7 @@ def preprocess_land_cover_data(base_downloads_dir, year, new_crs, delete_origina
     land_cover_input_dir = os.path.join(base_downloads_dir, f'esri_land_class/{year}/utm')
     land_cover_temp_dir = os.path.join(base_downloads_dir, f'esri_land_class/{year}/fixed_files')
     os.makedirs(land_cover_temp_dir, exist_ok=True)
-    land_cover_output_dir = os.path.join(os.path.dirname(land_cover_input_dir), "raw")
+    land_cover_output_dir = os.path.join(os.path.dirname(land_cover_input_dir), "preprocessed")
     os.makedirs(land_cover_output_dir, exist_ok=True)
 
     # Set nodata values for files in the input directory
@@ -245,7 +246,7 @@ def preprocess_landsat_data(base_downloads_dir, year, new_crs, delete_original=F
     # Step 1 - Convert to correct CRS
     print("Step 1 - Converting CRS of the Landsat band images...")
     landsat_input_dir = os.path.join(base_downloads_dir, f'landsat/{year}/utm')
-    landsat_output_dir = os.path.join(os.path.dirname(landsat_input_dir), "raw")
+    landsat_output_dir = os.path.join(os.path.dirname(landsat_input_dir), "preprocessed")
     os.makedirs(landsat_output_dir, exist_ok=True)
 
     landsat_band_directories = [directory for directory in os.listdir(landsat_input_dir)
@@ -294,39 +295,51 @@ def preprocess_landsat_data(base_downloads_dir, year, new_crs, delete_original=F
     print("Landsat data preprocessing complete!")
     
 
-def preprocess_ntl_data(base_downloads_dir, year, delete_original):
-    """
-    Preprocess nighttime light (NTL) imagery by setting nodata values and masking data.
-
-    Parameters:
-    base_downloads_dir (str): Base directory where NTL data is stored.
-    year (int): Year of the NTL data to process.
-    delete_original (bool): Whether to delete original files after processing.
-    
-    """
-    print("Masking nighttime light imagery...")
-    
-    # Define directories for input, temporary processing, and output
-    ntl_input_dir = os.path.join(base_downloads_dir, f'ntl/{year}/utm') 
+def preprocess_ntl_data(base_downloads_dir, year, new_crs, delete_original=False):
+    ntl_input_dir = os.path.join(base_downloads_dir, f'ntl/{year}/utm')
     ntl_temp_dir = os.path.join(base_downloads_dir, f'ntl/{year}/fixed_files')
     os.makedirs(ntl_temp_dir, exist_ok=True)
-    
+    ntl_output_dir = os.path.join(os.path.dirname(ntl_input_dir), "preprocessed")
+    os.makedirs(ntl_output_dir, exist_ok=True)
+
     # Set nodata values for files in the input directory
     set_nodata_value_for_dir(ntl_input_dir, ntl_temp_dir, -9999)
-    
+
     if delete_original:
         shutil.rmtree(ntl_input_dir)
+    
+    # Get list of files in the temporary directory
+    input_files = [
+        f for f in os.listdir(ntl_temp_dir) 
+        if f.lower().endswith('.tif')
+    ]
 
-    ntl_output_dir = os.path.join(base_downloads_dir, f'ntl/{year}/masked') 
-    os.makedirs(ntl_output_dir, exist_ok=True)
-    
-    # Mask the day/night band using the provided function
-    day_night_masked_pixel_ratio = mask_day_night_band(ntl_temp_dir, ntl_output_dir)
-    
-    if delete_original:
-        shutil.rmtree(ntl_temp_dir)
-    
-    print(f"Out of all day/night band pixels, {day_night_masked_pixel_ratio} have been masked.")
+    # Check the CRS of the first file
+    first_file_path = os.path.join(ntl_temp_dir, input_files[0])
+    with rasterio.open(first_file_path) as src:
+        current_crs = src.crs
+
+    if current_crs == new_crs:
+        print(f"CRS is already correct for NOAA VIIRS ntl data.")
+        print("Moving files to output directory.")
+        for file_name in input_files:
+            # Recreate the file path and move outside the with block
+            src_path = os.path.join(ntl_temp_dir, file_name)
+            dst_path = os.path.join(ntl_output_dir, file_name)
+            # potential locking issue, hence sleep
+            time.sleep(1)
+            print(f"Moving {src_path} to {dst_path}")
+            shutil.move(src_path, dst_path) 
+        print("All files moved to preprocessed directory") 
+
+    else:    
+        # Convert CRS if files are not already in the correct CRS
+        convert_TIF_directory_CRS(
+            ntl_temp_dir, 
+            ntl_output_dir, 
+            new_crs, 
+            delete_original
+        )
 
 
 def preprocess_geographic_data(config):
@@ -341,10 +354,10 @@ def preprocess_geographic_data(config):
     base_downloads_dir = config['pre_processing_info']['base_downloads_dir']
     delete_original_data = config['pre_processing_info']['delete_original_data']
 
-    # print("-------------------ESRI DATA PROCESSING-------------------------")
-    # print("Starting CRS conversion for ESRI LAND COVER to EPSG:4326")
-    # land_cover_year = config['land_cover_download']['year']
-    # preprocess_land_cover_data(base_downloads_dir, land_cover_year, new_crs, delete_original_data)
+    print("-------------------ESRI DATA PROCESSING-------------------------")
+    print("Starting CRS conversion for ESRI LAND COVER to EPSG:4326")
+    land_cover_year = config['land_cover_download']['year']
+    preprocess_land_cover_data(base_downloads_dir, land_cover_year, new_crs, delete_original_data)
 
     print("-------------------LANDSAT DATA PROCESSING-------------------------")
     print("Starting preprocessing of Landsat data...")
@@ -356,6 +369,6 @@ def preprocess_geographic_data(config):
     print("-------------------NTL DATA PROCESSING-------------------------")
     print("Starting preprocessing of NTL data...")
     ntl_year = config['night_time_light_download']['year']
-    preprocess_ntl_data(base_downloads_dir, ntl_year, delete_original_data)
+    preprocess_ntl_data(base_downloads_dir, ntl_year, new_crs, delete_original_data)
 
     print("-------------------PROCESSING COMPLETE-------------------------")

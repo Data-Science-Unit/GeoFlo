@@ -2,7 +2,8 @@ import argparse
 import yaml
 import data_download.land_class_download as land_class_download
 import data_download.landsat_download as landsat_download
-import data_download.ntl_download as ntl_download
+# import data_download.ntl_download as ntl_download
+import data_download.noaa_virrs_annual_download as ntl_download
 import data_download.osm_download as osm_download
 import data_download.buildings_download as buildings_download
 

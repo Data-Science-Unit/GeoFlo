@@ -1,6 +1,10 @@
 admin_information : 
   admin_level : 3
   boundary_path : "your_boundary_file_path.shp"
+  # shp files do not follow same naming convention, so need to specify below 
+  # example: for admin name, there can be ADM2_PT, ADM2_EN etc. 
+  admin_code_column : "ADM3_PCODE"
+  admin_name_column : "ADM3_EN"
 
 data_information : 
   base_dir : "path_to_downloads_dir"

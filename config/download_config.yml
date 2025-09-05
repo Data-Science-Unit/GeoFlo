@@ -1,51 +1,53 @@
-earth_engine_info : 
-  project_name : "your_project_name_here"
-  drive_folder : "earthengine"
+earth_engine_info:
+  project_name: "<your-project-name>"
+  drive_folder: "<your-drive-folder>"
 
-boundary_information : 
-  boundary_path : "your_boundary_file_path.shp"
+boundary_information:
+  boundary_path: "<path-to-boundary-shapefile>"
+  admin_level_path: "<path-to-admin-level-shapefile>"
 
-landsat_download : 
-  download : True
-  usgs_credentials:
-    username : 'your_username_here'
-    password : 'your_password_here'
-  query_params:
-    daterange: '2023-01-01T00:00:00Z/2023-12-31T23:59:59Z'
-    limit: 1000  
-    query: 
-      eo:cloud_cover:
-        gte: 0
-        lt: 5
-      platform:
-        in:
-          - LANDSAT_9
-  output_path: "your_output_path_here"
+country: "<country-name>"
+country_iso: "<ISO-code>"
+year: <year>
 
-land_cover_download :
-  download : True
-  collection_id : "projects/sat-io/open-datasets/landcover/ESRI_Global-LULC_10m_TS"
-  file_name : "mozambique_land_cover_2023"
-  year : 2023
+landsat_download:
+  download: true
+  year: <year>
+  admin_levels:
+    - <level-1>
+    - <level-2>
 
-night_time_light_download : 
-  download : False
-  year : 2023
-  month : 6  
-  ee_file_name : "mozambique_ntl"
+land_class_download:
+  download: true
+  year: <year>
+  admin_levels:
+    - <level-1>
+    - <level-2>
 
-osm_download : 
-  download : False
-  year : 2023
-  country : 'mozambique'
-  output_path : "your_osm_output_path_here"
+buildings_download:
+  download: true
+  admin_levels:
+    - <level-1>
+    - <level-2>
+  ee_file_name: "<ee-file-name>"
 
-buildings_download :
-  download : False
-  country_iso : 'MOZ'
-  ee_file_name : 'MOZ_vida_buildings'
+night_time_light_download:
+  download: true
+  year: <year>
+  admin_levels:
+    - <level-1>
+    - <level-2>
 
-pre_processing_info :
-  crs : "EPSG:4326"
-  base_downloads_dir : "your_base_downloads_dir_here"
-  delete_original_data : True
+osm_download:
+  download: true
+  output_path: "<path-to-output-directory>"
+
+pre_processing_info:
+  crs: "EPSG:4326"
+  gee_downloads_dir: "<path-to-gee-downloads-dir>"
+  base_downloads_dir: "<path-to-base-downloads-dir>"
+  admin_levels:
+    - <level-1>
+    - <level-2>
+  year: <year>
+  delete_original_data: false

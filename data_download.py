@@ -1,34 +1,47 @@
-import argparse
+import ee
 import yaml
-import data_download.land_class_download as land_class_download
-import data_download.landsat_download as landsat_download
-# import data_download.ntl_download as ntl_download
-import data_download.noaa_virrs_annual_download as ntl_download
+import argparse
+import data_download.get_esri_land_class_ratios as land_class_download
+import data_download.get_landsat_stats as landsat_download
+import data_download.get_ntl_stats as ntl_download
 import data_download.osm_download as osm_download
-import data_download.buildings_download as buildings_download
+import data_download.aggregated_buildings_download as buildings_download
+
+def establish_connection_with_earth_engine(project_name):
+    """
+    Authenticate and initialize connection with Google Earth Engine.
+
+    Args:
+        project_name (str): Google Cloud project name for Earth Engine.
+    """
+    ee.Authenticate()
+    ee.Initialize(project=project_name)
+    print(ee.String('Connection with the Earth Engine servers established').getInfo())
 
 def download_data(config_file_path):
 
     with open(config_file_path, 'r') as file:
         config = yaml.safe_load(file)
 
+    project_name = config["earth_engine_info"]["project_name"]
+    establish_connection_with_earth_engine(project_name)
+
     # TODO add argument checking logic
 
-    if config['land_cover_download']['download']:
+    if config['landsat_download']['download']:
+        # download landsat data for country
+        landsat_download.get_landsat_stats_for_geometries(config_file_path)
+
+    if config['land_class_download']['download']:
         # submit task to earth engine to export land cover data to drive
-        land_class_download.get_esri_data_from_ee(config_file_path)
+        land_class_download.get_land_class_ratios_for_geometries(config_file_path)
     
     if config['buildings_download']['download']:
         # submit task to earth engine to export vida building footprints dataset
         buildings_download.get_vida_buildings_from_ee(config_file_path)
     
     if config['night_time_light_download']['download']:
-        # NTL data 
-        ntl_download.request_ntl_data(config_file_path)
-    
-    if config['landsat_download']['download']:
-        # download landsat data for country
-        landsat_download.download_landsat_data(config_file_path)
+        ntl_download.get_ntl_stats(config_file_path)
     
     if config['osm_download']['download']:
         # OSM data 

@@ -65,15 +65,14 @@ def submit_ee_task(collection_id, year, ee_aoi, drive_folder, file_name):
         drive_folder (str): The name of the Google Drive folder to export data to.
         file_name (str): The name of the file to be exported.
     """
-    print("Gathering land cover data from Google Earth Engine...")
+    print("Gathering  NOAA VIIRS annual data from Google Earth Engine...")
     
-
     # Access and prepare the image collection
     data_to_request = (
         ee.ImageCollection(collection_id)
         .filterDate(f"{year}-01-01", f"{year + 1}-01-01")
         .first() # only one image per year, but still a list 
-        .select('median')
+        .select('average_masked')
         .clip(ee_aoi)
     )
     
@@ -102,17 +101,19 @@ def request_ntl_data(config_file_path):
         config = yaml.safe_load(file)
 
     # Extract configuration details
-    ee_project_name = config['earth_engine_info']['project_name']
+    # ee_project_name = config['earth_engine_info']['project_name']
     drive_folder = config['earth_engine_info']['drive_folder']
 
     boundary_path = config['boundary_information']['boundary_path']
     collection_id = config['night_time_light_download']['collection_id']
-    
-    file_name = config['night_time_light_download']['file_name']
-    year = config['night_time_light_download']['year']
+
+    country_iso_code = config['country_iso']
+    year = config["night_time_light_download"]["year"]
+    ee_file_name = config["night_time_light_download"]["file_name"]
+    new_ee_file_name = f"{country_iso_code}_{ee_file_name}_{year}"
     
     # Establish connection to Earth Engine
-    establish_connection_with_earth_engine(ee_project_name)
+    # establish_connection_with_earth_engine(ee_project_name)
 
     # Convert shapefile boundary to Earth Engine geometry
     boundary_ee = convert_shapefile_to_ee_geometry(boundary_path)
@@ -120,7 +121,7 @@ def request_ntl_data(config_file_path):
     # Submit task to export ESRI data to Google Drive
     submit_ee_task(
         collection_id, year, boundary_ee,
-        drive_folder, file_name
+        drive_folder, new_ee_file_name
     )
 
 

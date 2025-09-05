@@ -38,11 +38,18 @@ def merge_dataframes(dataframes, admin_level):
     Returns:
         DataFrame: Merged DataFrame.
     """
+    merge_key = f"ADM{admin_level}_PCODE"
+    name_col = f"ADM{admin_level}_PT"
+
+    # Ensure only the first dataframe retains the ADM*_PT column
+    for i in range(1, len(dataframes)):
+        if name_col in dataframes[i].columns:
+            dataframes[i] = dataframes[i].drop(columns=[name_col])
+
     return reduce(lambda left, right: pd.merge(
         left, right,
-        on=[f"ADM{admin_level}_PT", f"ADM{admin_level}_PCODE"],
+        on=[merge_key],
         how='outer'), dataframes)
-
 
 def prepare_boundaries_gdf(path, admin_level, original_admin_code_column, original_admin_name_column):
     """
@@ -88,6 +95,7 @@ def extract_features_for_administrative_unit(config):
         config (dict): Configuration settings from YAML file.
     """
     # TODO add in logic to read in extracted csv file if available 
+    # TODO save extracted features every time it comepletes a step
 
     # Load config variables
     admin_level = config['admin_information']['admin_level']
@@ -116,21 +124,41 @@ def extract_features_for_administrative_unit(config):
 
     # Obtain land cover classification data for each of the districts
     print("Extracting ESRI land cover data for administrative units")
-    esri_land_cover_dir = os.path.join(data_base_dir, f'esri_land_class/{data_year}/raw')
-    extracted_land_cover_data = extract_land_cover_data(
-        esri_land_cover_dir, admin_boundaries_gdf, admin_level)
-    
+    esri_land_cover_path = config.get('existing_extracted_features', {}).get('esri_land_cover', '')
+    if esri_land_cover_path and os.path.exists(esri_land_cover_path):
+        print(f"Extracted land cover file found at {esri_land_cover_path}")
+        print(f"Reading csv file into memory")
+        extracted_land_cover_data = pd.read_csv(esri_land_cover_path)
+    else:
+        esri_land_cover_dir = os.path.join(data_base_dir, f'esri_land_class/{data_year}/preprocessed')
+        extracted_land_cover_data = extract_land_cover_data(
+            esri_land_cover_dir, admin_boundaries_gdf, admin_level)
+        extracted_land_cover_data.to_csv(r"C:\Users\Sean O Heir\Documents\research\data\ethiopia\extracted_features_test\2023\adm3_esri_land_cover.csv", index=False)
+        
     # Obtain Landsat band data for each of the districts
     print("Extracting surface temperature and reflectance band data from Landsat")
-    landsat_dir = os.path.join(data_base_dir, f'landsat/{data_year}/masked')
-    extracted_landsat_band_data = extract_landsat_band_data(
-        landsat_dir, admin_boundaries_gdf, admin_level)
+    landsat_path = config.get('existing_extracted_features', {}).get('landsat', '')
+    if landsat_path and os.path.exists(landsat_path):
+        print(f"Extracted landsat features file found at {landsat_path}")
+        print(f"Reading csv file into memory")
+        extracted_landsat_band_data = pd.read_csv(landsat_path)
+    else:
+        landsat_dir = os.path.join(data_base_dir, f'landsat/{data_year}/masked')
+        extracted_landsat_band_data = extract_landsat_band_data(
+            landsat_dir, admin_boundaries_gdf, admin_level)
     
     # Obtain OSM features for each of the districts
     print("Extracting features from OSM maps")
-    osm_shapefile_directory_path = os.path.join(data_base_dir, f'osm/{data_year}')
-    extracted_osm_data = extract_all_osm_features(
-        osm_shapefile_directory_path, admin_boundaries_gdf, admin_level)
+    extracted_osm_path = config.get('existing_extracted_features', {}).get('osm', '')
+    if extracted_osm_path and os.path.exists(extracted_osm_path):
+        print(f"Extracted OSM file found at {extracted_osm_path}")
+        print(f"Reading csv file into memory")
+        extracted_osm_data = pd.read_csv(extracted_osm_path)
+    else:
+        osm_shapefile_directory_path = os.path.join(data_base_dir, f'osm/{data_year}')
+        extracted_osm_data = extract_all_osm_features(
+            osm_shapefile_directory_path, admin_boundaries_gdf, admin_level)
+        extracted_osm_data.to_csv(r"C:\Users\Sean O Heir\Documents\research\data\ethiopia\extracted_features_test\2023\adm3_osm.csv", index=False)
 
     # Extract building counts and area from building footprints for each of the districts
     print("Extracting buildings data from VIDA dataset")
@@ -144,11 +172,19 @@ def extract_features_for_administrative_unit(config):
     else:
         buildings_dir = os.path.join(data_base_dir, 'buildings')
         extracted_buildings_data = extract_building_data_for_boundaries(admin_boundaries_gdf, buildings_dir, admin_level)
+        extracted_buildings_data.to_csv(r"C:\Users\Sean O Heir\Documents\research\data\ethiopia\extracted_features_test\2023\adm3_buildings.csv", index=False)
 
     # Obtain day and night band data for each of the districts
     print("Extracting Day/Night Band values from VNP46A1 for each of the districts")
-    ntl_dir = os.path.join(data_base_dir, f'ntl/{data_year}/masked')
-    extracted_ntl_data = extract_ntl_data_for_boundaries(admin_boundaries_gdf, ntl_dir, admin_level)
+    extracted_ntl_path = config.get('existing_extracted_features', {}).get('ntl', '')
+    if extracted_ntl_path and os.path.exists(extracted_ntl_path):
+        print(f"Extracted OSM file found at {extracted_ntl_path}")
+        print(f"Reading csv file into memory")
+        extracted_ntl_data = pd.read_csv(extracted_ntl_path)
+    else:
+        ntl_dir = os.path.join(data_base_dir, f'ntl/{data_year}/preprocessed')
+        extracted_ntl_data = extract_ntl_data_for_boundaries(ntl_dir, admin_boundaries_gdf, admin_level)
+        extracted_ntl_data.to_csv(r"C:\Users\Sean O Heir\Documents\research\data\ethiopia\extracted_features_test\2023\adm3_ntl.csv", index=False)
 
     feature_dataframes = [
         admin_areas, extracted_land_cover_data, extracted_landsat_band_data,
@@ -157,6 +193,10 @@ def extract_features_for_administrative_unit(config):
 
     # Merge all DataFrames
     merged_data = merge_dataframes(feature_dataframes, admin_level)
+
+    # merged_data['building_density_km2'] = merged_data['building_area_km2'] / merged_data['admin_boundary_area']
+    # merged_data = merged_data.drop(columns=['building_area_km2'])
+    
     merged_data.to_csv(output_fpath, index=False)
     
 

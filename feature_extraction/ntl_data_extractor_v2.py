@@ -4,8 +4,8 @@ from rasterio.mask import mask
 import numpy as np
 import pandas as pd
 
-def calculate_median_for_geom(raster, geom):
-    """Calculate the median NTL value for a given geometry if it intersects with the raster."""
+def calculate_mean_for_geom(raster, geom):
+    """Calculate the mean NTL value for a given geometry if it intersects with the raster."""
     
     # Check if the bounding boxes intersect
     geom_bounds = geom['geometry'].bounds
@@ -19,24 +19,24 @@ def calculate_median_for_geom(raster, geom):
             out_image, _ = mask(raster, [geom['geometry']], crop=True)
             values = np.array(out_image[0])  # Convert to NumPy array
             values = values[values != raster.nodata]  # Remove no-data values
-            return np.median(values) if len(values) > 0 else None
+            return np.mean(values) if len(values) > 0 else None
         except ValueError:
             return None
     else:
         return None
 
-def calculate_medians_for_raster(file, vector, admin_level):
-    """Calculate median NTL values for each geometry in the vector given a raster file."""
+def calculate_means_for_raster(file, vector, admin_level):
+    """Calculate mean NTL values for each geometry in the vector given a raster file."""
     
     with rasterio.open(file) as src:
         results = []
         for _, row in vector.iterrows():
-            median_value = calculate_median_for_geom(src, row)
-            if median_value is not None:
+            mean_value = calculate_mean_for_geom(src, row)
+            if mean_value is not None:
                 results.append({
                     f"ADM{admin_level}_PCODE": row[f'ADM{admin_level}_PCODE'],
                     f"ADM{admin_level}_PT": row[f'ADM{admin_level}_PT'],
-                    'median_ntl': median_value})
+                    'mean_ntl': mean_value})
     return results
 
 def extract_ntl_data_for_boundaries(ntl_dir, admin_boundaries_gdf, admin_level):
@@ -44,19 +44,19 @@ def extract_ntl_data_for_boundaries(ntl_dir, admin_boundaries_gdf, admin_level):
     
     ntl_file_paths = [os.path.join(ntl_dir, file) for file in os.listdir(ntl_dir)]
 
-    # Calculate median NTL for each raster and geometry
+    # Calculate mean NTL for each raster and geometry
     all_results = []
     for raster_file in ntl_file_paths:
-        results = calculate_medians_for_raster(raster_file, admin_boundaries_gdf, admin_level)
+        results = calculate_means_for_raster(raster_file, admin_boundaries_gdf, admin_level)
         all_results.extend(results)
 
     # Combine results and handle multiple raster contributions
     df_results = pd.DataFrame(all_results)
 
-    # Group by PCODE and calculate the overall median NTL
+    # Group by PCODE and calculate the overall mean NTL
     final_results = df_results.groupby(
         [f"ADM{admin_level}_PCODE", f"ADM{admin_level}_PT"]
-    )['median_ntl'].agg(np.median).reset_index()
+    )['mean_ntl'].agg(np.mean).reset_index()
 
     return final_results
 

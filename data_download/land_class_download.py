@@ -105,11 +105,14 @@ def get_esri_data_from_ee(config_file_path):
     drive_folder = config['earth_engine_info']['drive_folder']
     boundary_path = config['boundary_information']['boundary_path']
     collection_id = config['land_cover_download']['collection_id']
-    file_name = config['land_cover_download']['file_name']
+    ee_file_name = config['land_cover_download']['file_name']
     year = config['land_cover_download']['year']
+    country_iso_code = config['country_iso']
     
+    new_ee_file_name = f"{country_iso_code}_{ee_file_name}_{year}"
+
     # Establish connection to Earth Engine
-    establish_connection_with_earth_engine(ee_project_name)
+    # establish_connection_with_earth_engine(ee_project_name)
 
     # Convert shapefile boundary to Earth Engine geometry
     boundary_ee = convert_shapefile_to_ee_geometry(boundary_path)
@@ -117,7 +120,7 @@ def get_esri_data_from_ee(config_file_path):
     # Submit task to export ESRI data to Google Drive
     submit_ee_task(
         collection_id, year, boundary_ee,
-        drive_folder, file_name
+        drive_folder, new_ee_file_name
     )
 
 

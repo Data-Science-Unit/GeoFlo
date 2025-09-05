@@ -17,37 +17,41 @@ def read_population_data(population_dir, admin_level,
         DataFrame: Processed population data with logarithmic population values.
     """
     # Read CSV file into DataFrame
-    population_df = pd.read_csv(population_dir, encoding="latin-1")
+    population_df = pd.read_csv(population_dir, encoding='utf-8-sig')
+    
+    # Clean the 'T_TL' column
+    population_df['T_TL'] = population_df['T_TL'].replace(r'[^\d.]+', '', regex=True)
+    population_df['T_TL'] = pd.to_numeric(population_df['T_TL'], errors='coerce')
+    population_df['T_TL'] = population_df['T_TL'].fillna(0)
 
-    # template for code and name column post-fix to be replaced by admin_level
+    # Template for code and name column post-fix to be replaced by admin_level
     admin_X_mappings = {
-        "code_column": "ADMX_PCODE", # Template code column
-        "name_column": "ADMX_PT"    # Template name column
+        "code_column": "ADMX_PCODE",
+        "name_column": "ADMX_PT"
     }
     
     # Create new column names for the given administrative level
     new_admin_code_column = admin_X_mappings["code_column"].replace("X", str(admin_level))
     new_admin_name_column = admin_X_mappings["name_column"].replace("X", str(admin_level))
 
-    # Rename the original columns to the new standardised column names
+    # Rename the original columns to the new standardized column names
     population_df = population_df.rename(columns={
         original_admin_code_column: new_admin_code_column,
         original_admin_name_column: new_admin_name_column
     })
 
     # Convert the column to uppercase to ensure correct merge
-    population_df[new_admin_name_column] = population_df[new_admin_name_column].str.upper()
+    if new_admin_name_column in population_df:
+        population_df[new_admin_name_column] = population_df[new_admin_name_column].str.upper()
     
     # Select relevant columns based on admin level
-    total_pop_df = population_df.loc[:, [f"ADM{admin_level}_PT", f"ADM{admin_level}_PCODE", "T_TL"]]
-    
-    # Fill NaNs with zeros in the 'T_TL' column
-    total_pop_df['T_TL'] = total_pop_df['T_TL'].fillna(0)
+    total_pop_df = population_df.loc[:, [new_admin_name_column, new_admin_code_column, 'T_TL']]
     
     # Calculate the logarithm of the population, adding 1 to avoid log(0)
     total_pop_df['log_plus_one_pop'] = np.log(total_pop_df['T_TL'] + 1)
 
     return total_pop_df
+
 
 
 def label_features_df(gis_features_dir, admin_pop_df, admin_level, output_fpath):
@@ -66,7 +70,8 @@ def label_features_df(gis_features_dir, admin_pop_df, admin_level, output_fpath)
     # Merge GIS features with population data
     labelled_features = pd.merge(
         gis_features_df, admin_pop_df,
-        on=[f"ADM{admin_level}_PT", f"ADM{admin_level}_PCODE"],
+        # on=[f"ADM{admin_level}_PT", f"ADM{admin_level}_PCODE"],
+        on=[f"ADM{admin_level}_PCODE"],
         how='outer'
     )
     
@@ -92,7 +97,9 @@ if __name__ == "__main__":
     population_data_dir = config['population_csv']
     admin_level = config['admin_level']
     code_col = config['admin_code_column']
+    # print(code_col)
     name_col = config['admin_name_column']
+    # print(name_col)
     output_fpath = config['output_fpath']
 
     print("---------------Labelling Feature Data---------------")

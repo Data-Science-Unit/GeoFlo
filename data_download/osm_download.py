@@ -86,11 +86,11 @@ def download_osm_data(config_file_path):
     with open(config_file_path, 'r') as file:
         config = yaml.safe_load(file)
     
-    country = config["osm_download"]["country"]
-    year = config["osm_download"]["year"]
+    country = config["country"]
+    year = config["year"]
     output_path = config["osm_download"]["output_path"]
 
-    output_path = os.path.join(output_path, country, str(year))
+    # output_path = os.path.join(output_path, country, str(year))
 
     download_osm_for_country(country, str(year), output_path)
 

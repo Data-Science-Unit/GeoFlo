@@ -153,15 +153,17 @@ def request_ntl_data(config_file_path):
     # Data constraints
     boundary_path = config["boundary_information"]["boundary_path"]
 
+    country_iso_code = config['country_iso']
     year = config["night_time_light_download"]["year"]
     month = config["night_time_light_download"]["month"]
     ee_file_name = config["night_time_light_download"]["ee_file_name"]
+    new_ee_file_name = f"{country_iso_code}_{ee_file_name}_{year}"
 
     # Establish connection and create tasks
-    establish_connection_with_earth_engine(project_name)
+    # establish_connection_with_earth_engine(project_name)
     start_date, end_date = create_date_range(year, month)
     ee_bbox = convert_shapefile_to_ee_bbox(boundary_path)
-    create_ee_tasks(start_date, end_date, ee_bbox, drive_folder, ee_file_name)
+    create_ee_tasks(start_date, end_date, ee_bbox, drive_folder, new_ee_file_name)
 
 
 if __name__ == "__main__":

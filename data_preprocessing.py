@@ -13,7 +13,7 @@ if __name__ == "__main__":
     # Parse the command-line arguments
     args = parser.parse_args()
 
-    with open(args.config_file, 'r') as file:
-        config = yaml.safe_load(file)
+    # with open(args.config_file, 'r') as file:
+    #     config = yaml.safe_load(file)
 
-    preprocessing.preprocess_geographic_data(config)
+    preprocessing.preprocess_geographic_data(args.config_file)

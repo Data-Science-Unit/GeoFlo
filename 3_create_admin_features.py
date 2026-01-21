@@ -50,7 +50,6 @@ def prepare_boundaries_gdf(path, admin_level, original_admin_code_column, origin
     # Load the geospatial data into a GeoDataFrame
     admin_boundaries_gdf = gpd.read_file(path)
 
-    # template for code and name column post-fix to be replaced by admin_level
     admin_X_mappings = {
         "code_column": "ADMX_PCODE", # Template code column
         "name_column": "ADMX_PT"    # Template name column
@@ -68,10 +67,9 @@ def prepare_boundaries_gdf(path, admin_level, original_admin_code_column, origin
     
     return admin_boundaries_gdf
 
-
 def read_features(base_dir, keyword, year, admin_level):
     """
-    Reads feature data from a specified directory structure.
+    Reads and merges all feature data files from a specified directory structure.
 
     Args:
         base_dir (str): The base directory where data is stored.
@@ -80,26 +78,24 @@ def read_features(base_dir, keyword, year, admin_level):
         admin_level (int): The administrative level of the data.
 
     Returns:
-        DataFrame: A pandas DataFrame with the extracted features, 
+        DataFrame: A pandas DataFrame with the merged features, 
         excluding 'system:index' and '.geo' columns.
     """
     # Construct the directory path based on input parameters
     features_dir = os.path.join(base_dir, keyword, str(year), f"adm{admin_level}")
-    
-    # List all files in the directory and select the first one
-    features_file = os.listdir(features_dir)[0]
-    
-    # Construct the full path to the selected file
-    features_fpath = os.path.join(features_dir, features_file)
-    
-    # Load the CSV file into a DataFrame
-    extracted_features = pd.read_csv(features_fpath)
-    
-    # Drop specified columns and return the resulting DataFrame
-    return extracted_features.drop(columns=['system:index', '.geo'])
 
+    # List all files in the directory
+    files = [os.path.join(features_dir, f) for f in os.listdir(features_dir) if f.endswith(".csv")]
 
-import os
+    if not files:
+        raise FileNotFoundError(f"No CSV files found in {features_dir}")
+
+    # Load and concatenate all CSV files
+    df_list = [pd.read_csv(f) for f in files]
+    merged_features = pd.concat(df_list, ignore_index=True)
+
+    # Drop specified columns if they exist
+    return merged_features.drop(columns=[c for c in ['system:index', '.geo'] if c in merged_features.columns])
 
 def extract_features_for_administrative_unit(config):
     """

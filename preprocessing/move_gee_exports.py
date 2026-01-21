@@ -49,7 +49,7 @@ def oragnise_gee_export_files(config_file_path):
     gee_file_path = config['pre_processing_info']['gee_downloads_dir']
     destination_base_path = config['pre_processing_info']['base_downloads_dir']
 
-    move_files_by_level(gee_file_path, "landsat", destination_base_path, year, admin_levels)
-    move_files_by_level(gee_file_path, "landcover", destination_base_path, year, admin_levels)
-    move_files_by_level(gee_file_path, "annualntl", destination_base_path, year, admin_levels)
-    move_files_by_level(gee_file_path, "vida_buildings", destination_base_path, year, admin_levels)
+    move_files_by_level(gee_file_path, "LandsatStats", destination_base_path, year, admin_levels)
+    move_files_by_level(gee_file_path, "LandCoverRatios", destination_base_path, year, admin_levels)
+    move_files_by_level(gee_file_path, "AnnualNTL_Stats", destination_base_path, year, admin_levels)
+    move_files_by_level(gee_file_path, "VidaBuildings", destination_base_path, year, admin_levels)

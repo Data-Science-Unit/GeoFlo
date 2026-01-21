@@ -1,5 +1,4 @@
 import argparse
-import yaml
 
 import preprocessing.preprocessing as preprocessing
 

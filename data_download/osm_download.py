@@ -3,14 +3,16 @@ from bs4 import BeautifulSoup
 import zipfile
 import os
 import yaml
+import time
 
-def download_shapefile(country: str, year: str) -> str:
+def download_shapefile(country: str, year: str, max_retries: int = 5) -> str:
     """
-    Downloads a shapefile for a given country and year from GeoFabrik.
+    Downloads a shapefile for a given country and year from GeoFabrik with retry logic.
 
     Args:
         country (str): The name of the country.
         year (str): The year in 'YYYY' format.
+        max_retries (int): Maximum number of retry attempts.
 
     Returns:
         str: The filename of the downloaded shapefile.
@@ -33,18 +35,58 @@ def download_shapefile(country: str, year: str) -> str:
     zip_files = [a['href'] for a in soup.find_all('a', href=True) if a['href'].endswith('.zip')]
     
     # Download the specified file if it exists
-    if filename in zip_files:
+    if filename not in zip_files:
         download_url = url + filename
-        with requests.get(download_url, stream=True) as r:
-            r.raise_for_status()
-            #TODO change filename to include appropriate path
-            with open(filename, 'wb') as f:
-                for chunk in r.iter_content(chunk_size=8192):
-                    f.write(chunk)
-        print(f"Downloaded {filename}")
-        return filename
-    else:
-        raise FileNotFoundError(f"{filename} not found.")
+        raise FileNotFoundError(f"{filename} not found at {download_url}")
+    
+    download_url = url + filename
+    
+    # Download with retry logic
+    for attempt in range(max_retries):
+        try:
+            # Check if file exists and get its size for resume
+            resume_header = {}
+            if os.path.exists(filename):
+                existing_size = os.path.getsize(filename)
+                resume_header = {'Range': f'bytes={existing_size}-'}
+                print(f"Resuming download from byte {existing_size}")
+            
+            # Make the request with timeout and resume support
+            with requests.get(download_url, stream=True, headers=resume_header, 
+                            timeout=(10, 30)) as r:  # (connection timeout, read timeout)
+                r.raise_for_status()
+                
+                # Check if server supports resume
+                mode = 'ab' if r.status_code == 206 else 'wb'
+                
+                # Get total file size for progress tracking
+                total_size = int(r.headers.get('content-length', 0))
+                
+                with open(filename, mode) as f:
+                    downloaded = existing_size if mode == 'ab' else 0
+                    for chunk in r.iter_content(chunk_size=1024*1024):  # 1MB chunks
+                        if chunk:
+                            f.write(chunk)
+                            downloaded += len(chunk)
+                            # Progress indicator
+                            if total_size > 0:
+                                progress = (downloaded / (total_size + (existing_size if mode == 'ab' else 0))) * 100
+                                print(f"\rProgress: {progress:.1f}%", end='', flush=True)
+                
+                print(f"\nDownloaded {filename}")
+                return filename
+                
+        except (requests.exceptions.ChunkedEncodingError, 
+                requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout) as e:
+            print(f"\nAttempt {attempt + 1}/{max_retries} failed: {e}")
+            if attempt < max_retries - 1:
+                wait_time = 2 ** attempt  # Exponential backoff: 1, 2, 4, 8, 16 seconds
+                print(f"Retrying in {wait_time} seconds...")
+                time.sleep(wait_time)
+            else:
+                print(f"Failed to download after {max_retries} attempts")
+                raise
 
 
 def unzip_file(file_path: str, output_dir: str) -> None:
@@ -90,7 +132,7 @@ def download_osm_data(config_file_path):
     year = config["year"]
     output_path = config["osm_download"]["output_path"]
 
-    # output_path = os.path.join(output_path, country, str(year))
+    output_path = os.path.join(output_path, str(year))
 
     download_osm_for_country(country, str(year), output_path)
 
@@ -102,4 +144,4 @@ if __name__ == "__main__":
     year = "2023"
     output_dir = "desired_output_directory"
     
-    download_osm_data(country, year, output_dir)
+    download_osm_for_country(country, year, output_dir)

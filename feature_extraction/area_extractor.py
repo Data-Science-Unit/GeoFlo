@@ -48,5 +48,6 @@ def extract_admin_boundary_area_km2(admin_boundary_boundary_dataframe, admin_lev
         f"ADM{admin_level}_PCODE": admin_boundary_boundary_dataframe[f"ADM{admin_level}_PCODE"]
     })
 
+    # TODO: add km2 to name below
     area_df["admin_boundary_area"] = admin_boundary_areas_km2
     return area_df

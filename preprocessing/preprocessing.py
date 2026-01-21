@@ -1,6 +1,5 @@
 from preprocessing import move_gee_exports as mv_gee
 
-
 def preprocess_geographic_data(config):
     """
     Main function to preprocess geographic data including land cover, Landsat, and nighttime light data.

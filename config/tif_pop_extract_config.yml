@@ -1,0 +1,6 @@
+population_count_tif: "C:/Users/Sean O Heir/Documents/research/data/angola/population/2024/ago_pop_2024_CN_100m_R2025A_v1.tif"
+boundary_shapefile: "C:/Users/Sean O Heir/Documents/research/data/angola/boundaries/ago_admbnda_adm3_gadm_ine_ocha_20180904.shp"
+output_csv: "C:/Users/Sean O Heir/Documents/research/data/angola/population/2024/ago_adm3_worldpop_extracted_2024.csv"
+code_column: "ADM3_PCODE"
+round_results: true
+all_touched: true

@@ -9,6 +9,14 @@ from feature_extraction.area_extractor import extract_admin_boundary_area_km2
 from feature_extraction.osm_data_extractor import extract_all_osm_features
 
 
+# TODO: TEMP renaming fix 
+DIR_NAME_MAPPING = {
+    'landcover' : 'LandsatStats', 
+    'landsat' : 'LandCoverRatios',
+    'annualntl' : 'AnnualNTL_Stats', 
+    'vida_buildings' : 'VidaBuildings'
+}
+
 def merge_dataframes(dataframes, admin_level):
     """
     Merge a list of DataFrames on specified admin level columns.
@@ -49,6 +57,7 @@ def prepare_boundaries_gdf(path, admin_level, original_admin_code_column, origin
     
     # Load the geospatial data into a GeoDataFrame
     admin_boundaries_gdf = gpd.read_file(path)
+    print(f"Columns for boundary file: {admin_boundaries_gdf.columns}")
 
     admin_X_mappings = {
         "code_column": "ADMX_PCODE", # Template code column
@@ -82,7 +91,8 @@ def read_features(base_dir, keyword, year, admin_level):
         excluding 'system:index' and '.geo' columns.
     """
     # Construct the directory path based on input parameters
-    features_dir = os.path.join(base_dir, keyword, str(year), f"adm{admin_level}")
+    feature_dir_name = DIR_NAME_MAPPING[keyword]
+    features_dir = os.path.join(base_dir, feature_dir_name, str(year), f"adm{admin_level}")
 
     # List all files in the directory
     files = [os.path.join(features_dir, f) for f in os.listdir(features_dir) if f.endswith(".csv")]
@@ -160,6 +170,10 @@ def extract_features_for_administrative_unit(config):
         admin_areas, *feature_data.values(), extracted_osm_data
     ]
     merged_data = merge_dataframes(feature_dataframes, admin_level)
+
+    # Drop the count column if it exists
+    if 'count' in merged_data.columns:
+        merged_data = merged_data.drop(columns=['count'])
 
     # Save merged data to CSV
     merged_data.to_csv(output_fpath, index=False)

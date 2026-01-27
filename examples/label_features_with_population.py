@@ -17,7 +17,12 @@ def read_population_data(population_dir, admin_level, original_admin_code_column
         DataFrame: Processed population data with logarithmic population values.
     """
     # Read CSV file into DataFrame
-    population_df = pd.read_csv(population_dir, encoding="utf-8-sig")
+    # Try reading with UTF-8 first, fallback to latin-1 if it fails
+    try:
+        population_df = pd.read_csv(population_dir, encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        print(f"UTF-8 decoding failed, trying latin-1 encoding...")
+        population_df = pd.read_csv(population_dir, encoding="latin-1")
 
     # Clean the 'T_TL' column
     population_df["T_TL"] = population_df["T_TL"].replace(r"[^\d.]+", "", regex=True)

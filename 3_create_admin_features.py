@@ -175,6 +175,13 @@ def extract_features_for_administrative_unit(config):
     if 'count' in merged_data.columns:
         merged_data = merged_data.drop(columns=['count'])
 
+    #TODO: bring fix to appropriate data download script
+    # Rename ambiguous NTL columns 
+    merged_data = merged_data.rename(columns={
+        'mean': 'NTL_mean',
+        'stdDev': 'NTL_stdDev'
+    })
+    
     # Save merged data to CSV
     merged_data.to_csv(output_fpath, index=False)
     print(f"Admin features saved to {output_fpath}")

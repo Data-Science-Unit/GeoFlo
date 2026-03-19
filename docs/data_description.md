@@ -1,8 +1,6 @@
 # GeoFlo — Extracted Features Data Description
 
-This document describes the features extracted by the GeoFlo pipeline for Mozambique, at both admin level 2 (district) and admin level 3 (posto administrativo). The output is a CSV file with one row per administrative unit and one column per feature.
-
-The admin level 2 dataset contains **159 rows** and the admin level 3 dataset contains the same feature columns at a finer administrative resolution.
+This document describes the features extracted by the GeoFlo pipeline. The output is a CSV file with one row per administrative unit and one column per feature. The pipeline can be run at any administrative level and for any country, provided the appropriate boundary shapefiles and data sources are configured.
 
 ---
 
@@ -13,13 +11,13 @@ These columns identify each administrative unit and are present in all output fi
 | Column | Description |
 |---|---|
 | `ADM{level}_PT` | Name of the administrative unit |
-| `ADM{level}_PCODE` | Unique administrative unit code (e.g. `MZ0101`), used as the join key throughout the pipeline |
+| `ADM{level}_PCODE` | Unique administrative unit code, used as the join key throughout the pipeline |
 
 ---
 
 ## Area
 
-Derived from the administrative boundary shapefiles. Area is computed by reprojecting each boundary geometry into its local UTM zone before calculating, ensuring accurate measurements across the country.
+Derived from the administrative boundary shapefiles. Area is computed by reprojecting each boundary geometry into its local UTM zone before calculating, ensuring accurate measurements regardless of geographic location.
 
 | Column | Description | Unit |
 |---|---|---|
@@ -110,7 +108,8 @@ Road and railway lengths are calculated by clipping the OSM geometries to each a
 
 ## Notes
 
-- All features are extracted at the **admin level** specified in the config — the same feature set is available at both admin level 2 (district) and admin level 3 (posto administrativo).
-- OSM data quality varies by region. Rural or less-mapped areas may have lower OSM feature counts that reflect mapping coverage rather than true absence of features.
-- Night time light `mean` and `stdDev` column names are generic as exported from GEE — they refer specifically to NTL radiance values.
+- The same feature set is produced at any administrative level specified in the config. Running at a finer admin level will produce more rows with smaller geographic units.
+- OSM data quality varies by country and region. Rural or less-mapped areas may have lower OSM feature counts that reflect mapping coverage rather than true absence of features.
 - Building footprint data is derived from satellite imagery and may include errors or omissions in dense urban or heavily vegetated areas.
+- Land cover proportions may not sum to exactly 1 in all cases due to rounding or unclassified pixels.
+- Night time light values are unitless radiance composites and are best interpreted comparatively across admin units rather than as absolute measures.

@@ -1,6 +1,6 @@
 # GeoFlo — An Insights Pipeline for Admin-Level ML Tasks
 
-![GeoFlo Pipeline Overview](pipeline_overview.png)
+![GeoFlo Pipeline Overview](docs/pipeline_overview.png)
 
 A modular pipeline for downloading, preprocessing, and extracting geospatial features from Earth Observation (EO) and survey data sources, designed to support admin-level machine learning tasks such as poverty prediction and socioeconomic analysis.
 

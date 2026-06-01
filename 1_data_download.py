@@ -8,17 +8,27 @@ import data_download.get_esri_land_class_ratios as land_class_download
 import data_download.get_ntl_stats as ntl_download
 import data_download.aggregated_buildings_download as buildings_download
 import data_download.osm_download as osm_download
+from utils.boundary_fix import fix_and_save_boundary_files
 
 # Set up logging configuration
+_log_filename = f'geoflo_download_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'
+_file_handler = logging.FileHandler(_log_filename, mode='w', delay=False)
+_file_handler.setLevel(logging.INFO)
+_stream_handler = logging.StreamHandler()
+_stream_handler.setLevel(logging.INFO)
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler(f'geoflo_download_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'),
-        logging.StreamHandler()
-    ]
+    handlers=[_file_handler, _stream_handler]
 )
 logger = logging.getLogger(__name__)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[_file_handler, _stream_handler]
+)
 
 def establish_connection_with_earth_engine(project_name):
     """
@@ -71,6 +81,8 @@ def download_data(config_file_path):
     except yaml.YAMLError as e:
         logger.error(f"✗ Error parsing YAML configuration: {e}")
         raise
+
+    config, config_file_path = fix_and_save_boundary_files(config, config_file_path)
     
     # Log key configuration details
     country_iso = config.get('country_iso', 'Unknown')

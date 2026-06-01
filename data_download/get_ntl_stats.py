@@ -99,7 +99,7 @@ def create_ntl_stats_task(drive_folder, country_iso_code, admin_level, year,
     task = ee.batch.Export.table.toDrive(
         collection=ntl_stats_per_geom,
         description=description,
-        folder=drive_folder,
+        # folder=drive_folder,
         fileFormat='CSV'
     )
     task.start()

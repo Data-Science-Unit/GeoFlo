@@ -106,7 +106,7 @@ def create_esri_task(gee_folder, country_iso_code, admin_level, year,
     task = ee.batch.Export.table.toDrive(
         collection=fc_with_ratios,
         description=description,
-        folder=gee_folder,
+        # folder=gee_folder,
         fileFormat="CSV"
     )
     task.start()
